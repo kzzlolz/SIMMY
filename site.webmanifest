@@ -1,0 +1,18 @@
+{
+  "name": "SIMMY — A Universe of Digital Companions",
+  "short_name": "SIMMY",
+  "description": "Meet the personalities and little worlds behind SIMMY.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070817",
+  "theme_color": "#090b1c",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
