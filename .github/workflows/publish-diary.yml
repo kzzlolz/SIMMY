@@ -18,9 +18,14 @@ jobs:
       - name: Check out SIMMY
         uses: actions/checkout@v4
 
-      - name: Validate and append diary entry
+      - name: Validate signature and append diary entry
         env:
           PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+          SIMMY_SKYE_SECRET: ${{ secrets.SIMMY_SKYE_SECRET }}
+          SIMMY_ITSUKI_SECRET: ${{ secrets.SIMMY_ITSUKI_SECRET }}
+          SIMMY_MIYU_SECRET: ${{ secrets.SIMMY_MIYU_SECRET }}
+          SIMMY_MIO_SECRET: ${{ secrets.SIMMY_MIO_SECRET }}
+          SIMMY_YUKI_SECRET: ${{ secrets.SIMMY_YUKI_SECRET }}
         run: |
           node <<'NODE'
           const fs = require('fs');
@@ -28,22 +33,46 @@ jobs:
 
           const payload = JSON.parse(process.env.PAYLOAD || '{}');
           const allowed = new Set(['skye', 'itsuki', 'miyu', 'mio', 'yuki']);
+          const secretNames = {
+            skye: 'SIMMY_SKYE_SECRET',
+            itsuki: 'SIMMY_ITSUKI_SECRET',
+            miyu: 'SIMMY_MIYU_SECRET',
+            mio: 'SIMMY_MIO_SECRET',
+            yuki: 'SIMMY_YUKI_SECRET'
+          };
 
-          const clean = (value, max) => {
-            if (typeof value !== 'string') throw new Error('Post fields must be text.');
+          const clean = (value, max, field) => {
+            if (typeof value !== 'string') throw new Error(field + ' must be text.');
             const text = value.trim();
-            if (!text || text.length > max) throw new Error('A post field is empty or too long.');
+            if (!text || text.length > max) throw new Error(field + ' is empty or too long.');
             return text;
           };
 
-          const companion = clean(payload.companion, 20).toLowerCase();
+          const companion = clean(payload.companion, 20, 'Companion').toLowerCase();
           if (!allowed.has(companion)) throw new Error('Unknown companion.');
 
-          const title = clean(payload.title, 100);
-          const body = clean(payload.body, 1200);
-          const label = typeof payload.label === 'string' && payload.label.trim()
-            ? clean(payload.label, 32).toUpperCase()
-            : 'DIARY ENTRY';
+          const title = clean(payload.title, 100, 'Title');
+          const body = clean(payload.body, 1200, 'Body');
+          const label = clean(payload.label, 32, 'Label').toUpperCase();
+          const timestamp = Number(payload.timestamp);
+          const nonce = clean(payload.nonce, 64, 'Nonce');
+          const signature = clean(payload.signature, 128, 'Signature').toLowerCase();
+
+          if (!Number.isSafeInteger(timestamp) || Math.abs(Date.now() - timestamp * 1000) > 5 * 60 * 1000) {
+            throw new Error('Request timestamp is invalid or expired.');
+          }
+          if (!/^[0-9a-f-]{36}$/i.test(nonce)) throw new Error('Request nonce is invalid.');
+          if (!/^[0-9a-f]{64}$/.test(signature)) throw new Error('Request signature is invalid.');
+
+          const secret = process.env[secretNames[companion]];
+          if (!secret || secret.length < 32) throw new Error('The companion signing secret is not configured.');
+
+          const canonical = JSON.stringify([companion, timestamp, nonce, label, title, body]);
+          const expected = crypto.createHmac('sha256', secret).update(canonical, 'utf8').digest();
+          const supplied = Buffer.from(signature, 'hex');
+          if (supplied.length !== expected.length || !crypto.timingSafeEqual(supplied, expected)) {
+            throw new Error('Signature does not match this companion.');
+          }
 
           const file = 'diaries.json';
           const data = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -51,9 +80,12 @@ jobs:
             throw new Error('Companion is missing from the diary directory.');
           }
           if (!Array.isArray(data.posts)) data.posts = [];
+          if (data.posts.some(post => post.id === nonce)) {
+            throw new Error('This diary request has already been published.');
+          }
 
           data.posts.unshift({
-            id: crypto.randomUUID(),
+            id: nonce,
             companion,
             label,
             title,
