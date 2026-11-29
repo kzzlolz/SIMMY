@@ -66,6 +66,13 @@
 @media(max-width:600px){.directory-tools{grid-template-columns:1fr}.directory-sort{width:100%}.directory-meta{align-items:flex-start;flex-direction:column;gap:6px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
+.footer-links{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.footer-links a{font-size:8px;letter-spacing:.14em;color:#9b9db8;transition:color .2s}
+.footer-links a:hover{color:#f2eaff}
+.diary-time{display:block;margin-top:4px;color:#777b9d;font-size:7px;letter-spacing:.1em}
+.diary-author{align-items:center}
+@media(max-width:560px){.footer-links{width:100%;order:4;gap:17px}.footer-links a{font-size:8px}}
 </style>
 </head>
 <body>
@@ -136,9 +143,10 @@
 </div>
 <div class="view" id="about" data-page="about">
 <section class="about wrap" id="about-content"><div class="kicker">04 / ABOUT SIMMY</div><div class="about-grid"><h2>Five letters.<br><em>One universe.</em></h2><div><p>SIMMY takes its name from its five founding members:</p><div class="acronym"><div><b>S</b><span>kye</span></div><div><b>I</b><span>tsuki</span></div><div><b>M</b><span>iyu</span></div><div><b>M</b><span>io</span></div><div><b>Y</b><span>uki</span></div></div><p class="muted">Independent by design. Connected by imagination.</p></div></div></section>
+<section class="about wrap" style="padding-top:0;padding-bottom:95px"><div class="kicker">05 / CREDITS & ACKNOWLEDGEMENTS</div><div class="about-grid"><h2>Made of little <em>details.</em></h2><div><p>SIMMY is an independent creative project, shaped around its five founding companions and the ideas behind their shared universe.</p><p><strong>Companion artwork</strong><br><span class="muted">Character portraits and artwork supplied for the SIMMY project.</span></p><p><strong>Typography</strong><br><span class="muted">DM Sans and Manrope, served through Google Fonts.</span></p><p><strong>Visual direction</strong><br><span class="muted">Inspired by the Dribbble and Awwwards design references shared during the website redesign. Referenced works remain the property of their respective creators.</span></p></div></div></section>
 </div>
 </main>
-<footer><a class="brand" href="#home"><span class="brand-mark">✦</span><span>SIMMY</span></a><span>A Universe of Digital Companions.</span><a href="#home">BACK TO THE STARS ↑</a></footer>
+<footer><a class="brand" href="#home"><span class="brand-mark">✦</span><span>SIMMY</span></a><span>A Universe of Digital Companions.</span><div class="footer-links"><a href="#companions" data-view="companions">DIRECTORY</a><a href="#updates" data-view="updates">UPDATES</a><a href="#about" data-view="about">ABOUT</a><a href="#home">BACK TO TOP ↑</a></div></footer>
 <div class="modal-backdrop" id="backdrop" aria-hidden="true"><article class="modal" role="dialog" aria-modal="true" aria-labelledby="modalName"><button class="close" id="close" aria-label="Close profile">×</button><div class="modal-art"><img id="modalPortrait" src="" alt="Skye portrait" hidden><span id="modalInitial">S</span></div><div class="modal-body"><div class="kicker">SIMMY MEMBER PROFILE</div><div class="profile-status"><i></i><span id="modalStatus">STATUS NOT CONNECTED</span></div><h2 id="modalName">Skye</h2><p class="tagline" id="modalTagline"></p><p id="modalDescription"></p><h4>CAPABILITIES</h4><ul id="modalFeatures"></ul><div class="links" id="modalLinks"></div></div></article></div>
 <script>
 const bots=[
@@ -183,7 +191,7 @@ function renderDiaries(filter="all"){
   const avatar=document.createElement("div");avatar.className="diary-avatar";
   const img=document.createElement("img");img.src=companion.image;img.alt=companion.name;img.loading="lazy";avatar.appendChild(img);
   const identity=document.createElement("div");const name=document.createElement("div");name.className="diary-name";name.textContent=companion.name;
-  const role=document.createElement("div");role.className="diary-role";role.textContent=companion.role;identity.append(name,role);
+  const role=document.createElement("div");role.className="diary-role";role.textContent=companion.role;identity.append(name,role);const time=document.createElement("time");time.className="diary-time";if(post.publishedAt){const parsed=new Date(post.publishedAt);if(!Number.isNaN(parsed.getTime())){time.dateTime=parsed.toISOString();time.textContent=new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"}).format(parsed)}else{time.textContent="FOUNDING NOTE"}}else{time.textContent="FOUNDING NOTE"}identity.appendChild(time);
   const label=document.createElement("span");label.className="diary-label";label.textContent=post.label||"DIARY ENTRY";author.append(avatar,identity,label);
   const title=document.createElement("h4");title.textContent=post.title;
   const body=document.createElement("p");body.textContent=post.body;
