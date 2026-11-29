@@ -1,0 +1,78 @@
+name: Publish companion diary
+
+on:
+  repository_dispatch:
+    types: [companion_diary_post]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: companion-diary-publisher
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out SIMMY
+        uses: actions/checkout@v4
+
+      - name: Validate and append diary entry
+        env:
+          PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const crypto = require('crypto');
+
+          const payload = JSON.parse(process.env.PAYLOAD || '{}');
+          const allowed = new Set(['skye', 'itsuki', 'miyu', 'mio', 'yuki']);
+
+          const clean = (value, max) => {
+            if (typeof value !== 'string') throw new Error('Post fields must be text.');
+            const text = value.trim();
+            if (!text || text.length > max) throw new Error('A post field is empty or too long.');
+            return text;
+          };
+
+          const companion = clean(payload.companion, 20).toLowerCase();
+          if (!allowed.has(companion)) throw new Error('Unknown companion.');
+
+          const title = clean(payload.title, 100);
+          const body = clean(payload.body, 1200);
+          const label = typeof payload.label === 'string' && payload.label.trim()
+            ? clean(payload.label, 32).toUpperCase()
+            : 'DIARY ENTRY';
+
+          const file = 'diaries.json';
+          const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+          if (!data.companions || !data.companions[companion]) {
+            throw new Error('Companion is missing from the diary directory.');
+          }
+          if (!Array.isArray(data.posts)) data.posts = [];
+
+          data.posts.unshift({
+            id: crypto.randomUUID(),
+            companion,
+            label,
+            title,
+            body,
+            publishedAt: new Date().toISOString()
+          });
+
+          data.posts = data.posts.slice(0, 100);
+          fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+          NODE
+
+      - name: Commit published entry
+        run: |
+          git config user.name "SIMMY Diary Publisher"
+          git config user.email "actions[bot]@users.noreply.github.com"
+          git add diaries.json
+          if git diff --cached --quiet; then
+            echo "No diary changes to publish."
+            exit 0
+          fi
+          git commit -m "Publish companion diary entry"
+          git push
