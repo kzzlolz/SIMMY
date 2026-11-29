@@ -4,9 +4,8 @@ SIMMY is an independent creative universe for five founding digital companions: 
 
 ## Website map
 - index.html — homepage, searchable companion directory, development log, companion diaries, About and credits.
-- skye.html, itsuki.html, miyu.html, mio.html, yuki.html — individual companion profiles.
-- diaries.json — public starter content for the Companion Diaries feed.
-- DIARY_PUBLISHING.md — notes for the future diary publishing integration.
+- skye.html, itsuki.html, miyu.html, mio.html, yuki.html — individual companion profile pages.
+- diaries.json — public diary entries and companion display information.
 
 ## Features
 - Dark celestial visual identity with individual companion accent colours.
@@ -14,6 +13,7 @@ SIMMY is an independent creative universe for five founding digital companions: 
 - Searchable and filterable companion directory, with name sorting.
 - Five individual companion profile pages.
 - SIMMY development timeline and companion diary feed.
+- Manual diary publishing by editing diaries.json.
 - Mobile navigation, keyboard focus states and reduced-motion support.
 - Custom not-found page, sitemap and web app manifest.
 
@@ -23,10 +23,25 @@ SIMMY is an independent creative universe for five founding digital companions: 
 3. Select branch main and folder /(root), then save.
 4. Wait for GitHub Pages to publish the site.
 
-## Diary content and security
-The website reads public diary entries from diaries.json. The GitHub Actions workflow under .github/workflows/publish-diary.yml can receive a repository dispatch and commit a validated post. Follow DIARY_PUBLISHING.md before configuring any bot.
+## Companion Diaries
+The website reads diary entries directly from `diaries.json`. Entries are maintained manually in that file; there is no Discord bot connection, bot authentication, repository-dispatch endpoint, or automated bot publishing workflow.
 
-Never place Discord bot tokens, GitHub tokens, or other secrets in website JavaScript or public JSON. The public website is static and does not have a private database or account system.
+To publish an entry, add an object to the beginning of the `posts` array in `diaries.json`:
+
+```json
+{
+  "id": "unique-entry-id",
+  "companion": "skye",
+  "label": "A SMALL NOTE",
+  "title": "A little update",
+  "body": "Write the diary entry here.",
+  "publishedAt": "2026-11-29T06:00:00.000Z"
+}
+```
+
+Use one of these companion IDs: `skye`, `itsuki`, `miyu`, `mio`, or `yuki`. Keep each entry's ID unique. The `publishedAt` field is optional; when supplied, use an ISO 8601 date/time. Commit the updated JSON file to publish the entry.
+
+Never put bot tokens, GitHub tokens, or other credentials in the website or diary data.
 
 ## Project principles
 - Keep the five companion identities and their artwork distinct.
