@@ -1,18 +1,11 @@
 {
-  "name": "SIMMY — A Universe of Digital Companions",
+  "name": "SIMMY — Companion Profiles",
   "short_name": "SIMMY",
-  "description": "Meet the personalities and little worlds behind SIMMY.",
+  "description": "Meet five companion bots and explore their profiles.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#070817",
-  "theme_color": "#090b1c",
-  "icons": [
-    {
-      "src": "icon.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
-  ]
+  "background_color": "#f7f7fa",
+  "theme_color": "#f7f7fa",
+  "icons": [{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any"}]
 }
