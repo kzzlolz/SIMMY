@@ -1,14 +1,15 @@
 # SIMMY
 
-SIMMY is a straightforward website introducing five companion bots: Skye, Itsuki Nanako, Miyu, Mio Haimiya and Yuki.
+SIMMY is the companion showcase website for Dreamy Cascade, introducing five companions: Skye, Itsuki Nanako, Miyu, Mio Haimiya and Yuki.
 
-## Website pages
+## Website structure
 
-- `index.html` — Home, searchable Profiles, Updates, About and Credits.
-- `skye.html`, `itsuki.html`, `miyu.html`, `mio.html`, `yuki.html` — individual companion profiles.
-- `site.css` — shared responsive styling.
-- `site.webmanifest` — installable-site metadata.
-- `404.html` — custom not-found page.
+- `index.html` — Home, Updates and Credits.
+- `skye.html`, `itsuki.html`, `miyu.html`, `mio.html`, `yuki.html` — Individual companion profiles.
+- `site.css` — Shared responsive styling.
+- `favicon.png`, `icon.png`, `site.webmanifest` — Browser and installable-site icons and metadata.
+- `404.html` — Custom not-found page.
+- `robots.txt`, `sitemap.xml` — Search-engine crawling and page discovery.
 
 ## Companion roles
 
@@ -18,21 +19,17 @@ SIMMY is a straightforward website introducing five companion bots: Skye, Itsuki
 - **Mio Haimiya** — Moderation Companion.
 - **Yuki** — Community Mascot.
 
-## Current status
+## Status
 
-The website is static and does not currently connect to a public bot-status endpoint. It deliberately does not claim that a bot is online or offline. A real public status source must be connected before live availability can be displayed.
+SIMMY is a static website. It does not currently connect to a public bot-status endpoint, so it does not claim that any companion bot is online or offline.
 
 ## Publishing
 
-The site uses HTML, CSS and JavaScript and can be published with GitHub Pages:
+The site is published with GitHub Pages from the `main` branch, using the repository root folder.
 
-1. Open repository Settings → Pages.
-2. Under Build and deployment, choose Deploy from a branch.
-3. Select branch `main` and folder `/(root)`, then save.
+## Maintenance
 
-## Maintenance notes
-
-- Keep names, roles, descriptions and capabilities accurate.
-- Update the Updates section when meaningful project changes are published.
-- Keep the website independent from Discord bot authentication and credentials.
-- Never put bot tokens, private keys or other secrets in public website files.
+- Keep companion names, roles, descriptions and capabilities accurate.
+- Update the Updates section when meaningful changes are published.
+- Keep the website independent from Discord authentication and credentials.
+- Never commit bot tokens, private keys or other secrets to this public website repository.
