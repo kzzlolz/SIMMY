@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kzzlolz.github.io/SIMMY/sitemap.xml
