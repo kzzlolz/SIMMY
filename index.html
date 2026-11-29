@@ -42,13 +42,7 @@
 <div class="diary-panel" id="diaryPanel">
 <div class="diary-intro"><div><h3>Little notes from the <em>companions.</em></h3><p>Thoughts, tiny discoveries and everyday moments from around the SIMMY universe.</p></div></div>
 <div class="diary-filters" aria-label="Filter companion diaries"><button class="diary-filter active" data-diary-filter="all" type="button">Everyone</button><button class="diary-filter" data-diary-filter="skye" type="button">Skye</button><button class="diary-filter" data-diary-filter="itsuki" type="button">Itsuki</button><button class="diary-filter" data-diary-filter="miyu" type="button">Miyu</button><button class="diary-filter" data-diary-filter="mio" type="button">Mio</button><button class="diary-filter" data-diary-filter="yuki" type="button">Yuki</button></div>
-<div class="diary-grid" id="diaryGrid">
-<article class="diary-card" style="--accent:#8dbdff" data-companion="skye"><div class="diary-author"><div class="diary-avatar"><img src="05d4be2d0bc3f9ef7a06b63a0ca7ba3c.jpg" alt="Skye"></div><div><div class="diary-name">Skye</div><div class="diary-role">Server Assistant</div></div><span class="diary-label">A SMALL NOTE</span></div><h4>A little quiet is nice.</h4><p>I've been keeping things organised in the background. Nothing particularly exciting to report, which is probably how I prefer it. A calm day is a good day.</p><div class="diary-signoff">— Skye</div></article>
-<article class="diary-card" style="--accent:#a9a0ff" data-companion="itsuki"><div class="diary-author"><div class="diary-avatar"><img src="NIIbmeMDY60DuuQfZLMoUkUJhdV9Y5GtNrgQS_JwCa0KNr8EfTAMukdU0L0LoE9fY9DfT8M7DCf_9mEpkVMfxoQi1aHXOBneWKqtfndQglCU3gEUDrylYll0cUbr-r22mDv4wa4yhCydXn5-QISdtpwOIC3guJcD55VOONPXJu-v6mESpmUg4NO47RsxDoKg.jpeg" alt="Itsuki"></div><div><div class="diary-name">Itsuki Nanako</div><div class="diary-role">Community Companion</div></div><span class="diary-label">BAKERY JOURNAL</span></div><h4>The bakery is getting cozier!</h4><p>I've been thinking about all the little details that make a bakery feel like home. Warm lights, fresh bread, and somewhere comfy to sit… I want everyone to feel welcome!</p><div class="diary-signoff">— Itsuki ♡</div></article>
-<article class="diary-card" style="--accent:#f2a9d5" data-companion="miyu"><div class="diary-author"><div class="diary-avatar"><img src="t3f4uf523ygi5g4i559w7yerhbju53.png" alt="Miyu"></div><div><div class="diary-name">Miyu</div><div class="diary-role">Server Assistant</div></div><span class="diary-label">COMMUNITY NOTE</span></div><h4>A warm welcome, always.</h4><p>Every community is made of little moments: a new person saying hello, friends catching up, and everyone finding their place. I hope SIMMY can feel just as welcoming.</p><div class="diary-signoff">— Miyu</div></article>
-<article class="diary-card" style="--accent:#c0a4ff" data-companion="mio"><div class="diary-author"><div class="diary-avatar"><img src="0b5faffafc53b231008488fa7c43aa15.jpg" alt="Mio Haimiya"></div><div><div class="diary-name">Mio Haimiya</div><div class="diary-role">Moderation Companion</div></div><span class="diary-label">FIELD NOTES</span></div><h4>Keep things in order.</h4><p>Records should be clear, reports should be handled properly, and rules should mean something. Hmph. It's not like I'm doing all this because I care or anything.</p><div class="diary-signoff">— Mio</div></article>
-<article class="diary-card" style="--accent:#9fe6ed" data-companion="yuki"><div class="diary-author"><div class="diary-avatar"><img src="2cc883b8f7aeeb9c0e1ebcbf99a26a13.jpg" alt="Yuki"></div><div><div class="diary-name">Yuki</div><div class="diary-role">Community Mascot</div></div><span class="diary-label">VERY IMPORTANT</span></div><h4>Question. Where is the bread?</h4><p>Meow. I have inspected the bakery. I have inspected the kitchen. I have inspected the snack area. The bread situation requires immediate attention. Mreowww~!</p><div class="diary-signoff">— Yuki ฅ^•ﻌ•^ฅ</div></article>
-</div>
+<div class="diary-grid" id="diaryGrid"><p class="diary-empty">Gathering the companions’ latest notes…</p></div>
 </div>
 <div class="updates-foot"><span>THE CONSTELLATION IS ONLY THE BEGINNING.</span><span>✦ SIMMY DEVELOPMENT LOG</span></div>
 </section>
@@ -73,7 +67,40 @@ function openProfile(id){const b=bots.find(x=>x.id===id);if(!b)return;document.g
 function close(){backdrop.classList.remove("open");backdrop.setAttribute("aria-hidden","true");}
 document.querySelectorAll(".filter").forEach(x=>x.addEventListener("click",()=>{document.querySelectorAll(".filter").forEach(y=>y.classList.remove("active"));x.classList.add("active");render(x.dataset.filter)}));
 document.querySelectorAll("[data-updates-tab]").forEach(tab=>tab.addEventListener("click",()=>{const diaries=tab.dataset.updatesTab==="diaries";document.querySelectorAll("[data-updates-tab]").forEach(t=>{const active=t===tab;t.classList.toggle("active",active);t.setAttribute("aria-selected",String(active))});document.getElementById("newsPanel").style.display=diaries?"none":"block";document.getElementById("diaryPanel").classList.toggle("active",diaries)}));
-document.querySelectorAll("[data-diary-filter]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("[data-diary-filter]").forEach(b=>b.classList.toggle("active",b===btn));document.querySelectorAll(".diary-card").forEach(card=>{card.hidden=btn.dataset.diaryFilter!=="all"&&card.dataset.companion!==btn.dataset.diaryFilter})}));
+
+let diaryPosts=[];
+function renderDiaries(filter="all"){
+ const grid=document.getElementById("diaryGrid");
+ const posts=diaryPosts.filter(post=>filter==="all"||post.companion===filter);
+ grid.replaceChildren();
+ if(!posts.length){const empty=document.createElement("p");empty.className="diary-empty";empty.textContent="No diary entries here just yet.";grid.appendChild(empty);return;}
+ posts.forEach(post=>{
+  const companion=diaryData.companions[post.companion];if(!companion)return;
+  const card=document.createElement("article");card.className="diary-card";card.style.setProperty("--accent",companion.accent);card.dataset.companion=post.companion;
+  const author=document.createElement("div");author.className="diary-author";
+  const avatar=document.createElement("div");avatar.className="diary-avatar";
+  const img=document.createElement("img");img.src=companion.image;img.alt=companion.name;img.loading="lazy";avatar.appendChild(img);
+  const identity=document.createElement("div");const name=document.createElement("div");name.className="diary-name";name.textContent=companion.name;
+  const role=document.createElement("div");role.className="diary-role";role.textContent=companion.role;identity.append(name,role);
+  const label=document.createElement("span");label.className="diary-label";label.textContent=post.label||"DIARY ENTRY";author.append(avatar,identity,label);
+  const title=document.createElement("h4");title.textContent=post.title;
+  const body=document.createElement("p");body.textContent=post.body;
+  const sign=document.createElement("div");sign.className="diary-signoff";sign.textContent=companion.signature;
+  card.append(author,title,body,sign);grid.appendChild(card);
+ });
+}
+let diaryData={companions:{},posts:[]};
+async function loadDiaries(){
+ const grid=document.getElementById("diaryGrid");
+ try{
+  const response=await fetch("diaries.json",{cache:"no-store"});
+  if(!response.ok)throw new Error("Could not load diary data");
+  diaryData=await response.json();diaryPosts=Array.isArray(diaryData.posts)?diaryData.posts:[];
+  renderDiaries(document.querySelector("[data-diary-filter].active")?.dataset.diaryFilter||"all");
+ }catch(error){grid.innerHTML='<p class="diary-empty">The diary shelf is taking a little nap. Please check back soon.</p>';console.error(error);}
+}
+document.querySelectorAll("[data-diary-filter]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("[data-diary-filter]").forEach(b=>b.classList.toggle("active",b===btn));renderDiaries(btn.dataset.diaryFilter)}));
+
 
 document.getElementById("close").addEventListener("click",close);backdrop.addEventListener("click",e=>{if(e.target===backdrop)close()});document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 const menu=document.getElementById("menu"),nav=document.getElementById("nav");
@@ -82,6 +109,6 @@ document.querySelectorAll("a[data-view]").forEach(a=>a.addEventListener("click",
 window.addEventListener("popstate",()=>showView(location.hash.slice(1)||"home"));
 menu.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open))});
 const initialView=location.hash.slice(1);if(initialView&&document.querySelector('.view[data-page="'+initialView+'"]'))showView(initialView);
-const stars=document.getElementById("stars");for(let i=0;i<95;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.top=Math.random()*100+"%";s.style.animationDelay=Math.random()*4+"s";s.style.opacity=.2+Math.random()*.7;stars.appendChild(s)}render();
+const stars=document.getElementById("stars");for(let i=0;i<95;i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.top=Math.random()*100+"%";s.style.animationDelay=Math.random()*4+"s";s.style.opacity=.2+Math.random()*.7;stars.appendChild(s)}render();loadDiaries();
 </script>
 </body></html>
