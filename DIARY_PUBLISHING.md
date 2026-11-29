@@ -18,7 +18,7 @@ Create five different random secrets, each at least 32 characters long. Add them
 | `SIMMY_MIO_SECRET` | Mio's bot host |
 | `SIMMY_YUKI_SECRET` | Yuki's bot host |
 
-Each bot host should receive only its own signing secret as `SIMMY_DIARY_SECRET`. Do not reuse one secret for multiple companions. Each bot also needs a GitHub token stored privately as `SIMMY_GITHUB_TOKEN`, with permission to send a repository dispatch to this repository. Prefer a separate, narrowly scoped token per bot.
+Each bot host should receive only its own signing secret as `SIMMY_DIARY_SECRET`. Do not reuse one secret for multiple companions. Each bot also needs a fine-grained GitHub token stored privately as `SIMMY_GITHUB_TOKEN`, restricted to this SIMMY repository with **Contents: write** permission (required by GitHub's repository-dispatch endpoint). Prefer a separate token per bot. GitHub documents this permission requirement in its [Create a repository dispatch event documentation](https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event).
 
 Never put either credential in website JavaScript, `diaries.json`, a public repository file, or a Discord message.
 
