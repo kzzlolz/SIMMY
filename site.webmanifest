@@ -1,7 +1,7 @@
 {
-  "name": "SIMMY — Companion Profiles",
+  "name": "SIMMY",
   "short_name": "SIMMY",
-  "description": "Meet five companion bots and explore their profiles.",
+  "description": "Meet the five companions of Dreamy Cascade.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
